@@ -1,0 +1,1 @@
+export type UserRole = 'admin' | 'user' | 'moderator'; // Example enum; customize as needed
