@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useAuth } from '../../context/AuthContext'; // 1. Import useAuth
+import { login as loginRequest } from '../../features/auth/authService';
+import { useAuth } from '../../context/authContext'; // 1. Import useAuth
 import { useNavigate } from 'react-router-dom';     // 2. Import useNavigate
 
 
@@ -15,13 +16,13 @@ const Login = () => {
     e.preventDefault();
     
     try {
-      const response = await axios.post('http://localhost:8080/api/login', {
+      const response = await loginRequest({
         email,
         password
       });
 
       // 4. Extract token and user from Adan's response
-      const { token, user } = response.data;
+      const { token, user } = response;
       
       // 5. CRITICAL: This tells AuthContext to store the user (with the STUDENT/TEACHER role)
       login(token, user); 
@@ -35,7 +36,13 @@ const Login = () => {
 
     } catch (error) {
       console.error(error);
-      alert("Login Failed! Check the console.");
+
+      if (axios.isAxiosError(error) && error.code === 'ERR_NETWORK') {
+        alert("Cannot reach backend. Use npm run dev:mock with npm run mock, or start backend on http://localhost:8080.");
+        return;
+      }
+
+      alert("Login failed. Check your credentials and try again.");
     }
   };
 

@@ -1,7 +1,8 @@
 {
   "users": [
     { "id": "u1", "fullName": "Victor Cervantes", "email": "victor@inspiremusic.com", "role": "BOSS" },
-    { "id": "t1", "fullName": "Savannah Teacher", "email": "savannah@inspiremusic.com", "role": "TEACHER" }
+    { "id": "t1", "fullName": "Savannah Teacher", "email": "savannah@inspiremusic.com", "role": "TEACHER" },
+    { "id": "b1", "fullName": "Boss One", "email": "boss1@inspireme.local", "role": "BOSS" }
   ],
   "lessons": [
     { "id": "l1", "teacherId": "t1", "studentId": "s1", "scheduledAt": "2024-03-01T14:00:00", "durationMinutes": 45, "status": "SCHEDULED" }

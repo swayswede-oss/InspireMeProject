@@ -1,7 +1,7 @@
 //This protects specific dashboards based on the user's UserRole.//
 
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContext';
 import { UserRole } from '../types/UserRole';
 
 interface Props {
