@@ -1,13 +1,15 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import { User } from '../types/UserRole'; // Import your specific User type here
 
 interface Auth {
   token: string | null;
-  user: any | null;
+  user: User | null; // Changed from any to User
 }
 
 interface AuthContextType {
   auth: Auth;
-  login: (token: string, user: any) => void;
+  user: User | null; // Shortcut to match your Navbar's "const { user } = useAuth()"
+  login: (token: string, user: User) => void;
   logout: () => void;
 }
 
@@ -22,24 +24,33 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
-    if (token && user) setAuth({ token, user });
+    const userString = localStorage.getItem('user');
+    
+    if (token && userString) {
+      try {
+        const user: User = JSON.parse(userString);
+        setAuth({ token, user });
+      } catch (e) {
+        console.error("Failed to parse user from storage", e);
+      }
+    }
   }, []);
 
-  const login = (token: string, user: any) => {
+  const login = (token: string, user: User) => {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
     setAuth({ token, user });
   };
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setAuth({ token: null, user: null });
   };
 
   return React.createElement(
     AuthContext.Provider,
-    { value: { auth, login, logout } },
+    { value: { auth, user: auth.user, login, logout } }, // Added 'user' shortcut here
     children
   );
 };

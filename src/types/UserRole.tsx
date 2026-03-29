@@ -1,21 +1,13 @@
-// ...existing code...
 export enum UserRole {
-  BOSS = 'BOSS',
-  ADMIN = 'ADMIN',
-  TEACHER = 'TEACHER',
-  STUDENT = 'STUDENT'
+  STUDENT = "STUDENT",
+  TEACHER = "TEACHER",
+  BOSS = "BOSS",
+  ADMIN = "ADMIN"
 }
 
-export type User = {
+export interface User {
   id: string;
-  email?: string;
-  name?: string;
-  role: UserRole;
-};
-
-export type LoginResponse = {
-  token: string;
-  user: User;
-};
-
-// ...existing code...
+  email: string;
+  name: string;
+  role: UserRole; 
+}

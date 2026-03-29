@@ -1,12 +1,19 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { App } from './App';
-import { AuthProvider } from './context/AuthContext'; // Import your provider
+import App from './App';
+import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <AuthProvider>
+// 1. Get the root element from index.html
+const rootElement = document.getElementById('root');
+
+// 2. Only render ONCE if the element exists
+if (rootElement) {
+  const root = ReactDOM.createRoot(rootElement);
+  root.render(
+    <React.StrictMode>
       <App />
-    </AuthProvider>
-  </React.StrictMode>
-);
+    </React.StrictMode>
+  );
+} else {
+  console.error("Failed to find the root element. Check your index.html for <div id='root'></div>");
+}

@@ -4,8 +4,6 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: '127.0.0.1', // Forces Windows to use the IP
-    port: 8080,
-    strictPort: true,
+    port: 5173, // This forces the frontend to stay away from 8080
   }
 })

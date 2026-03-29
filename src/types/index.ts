@@ -1,4 +1,4 @@
-export type UserRole = 'CLIENT' | 'TEACHER' | 'ADMIN' | 'BOSS';
+export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN' | 'BOSS';
 export type LessonStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 
 export interface User {
