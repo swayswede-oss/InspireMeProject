@@ -5,16 +5,32 @@ import { Lesson } from "../types";
 
 const TeacherDashboard = () => {
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [serverMessage, setServerMessage] = useState<string>("");
 
   useEffect(() => {
-    axiosInstance.get<Lesson[]>('/lessons/my-schedule')
-      .then((res: AxiosResponse<Lesson[]>) => setLessons(res.data))
-      .catch((err: unknown) => console.error("Fetch failed", err));
+    if (import.meta.env.MODE === 'mock') {
+      axiosInstance.get<Lesson[]>('/lessons')
+        .then((res: AxiosResponse<Lesson[]>) => setLessons(res.data))
+        .catch((err: unknown) => console.error("Fetch failed", err));
+      return;
+    }
+
+    axiosInstance.get<{ message: string }>('/api/test/secure')
+      .then((res: AxiosResponse<{ message: string }>) => {
+        setServerMessage(res.data.message || 'Connected to backend successfully.');
+      })
+      .catch((err: unknown) => {
+        console.error("Fetch failed", err);
+        setServerMessage('Connected login token not accepted by backend yet or backend is unavailable.');
+      });
   }, []);
 
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
       <h1 className="text-3xl font-bold text-blue-900 mb-6">My Schedule</h1>
+      {serverMessage && (
+        <p className="mb-4 text-sm text-blue-700 bg-blue-50 border border-blue-100 rounded-md p-3">{serverMessage}</p>
+      )}
       {lessons.length === 0 ? (
         <p className="text-gray-500">No lessons scheduled.</p>
       ) : (

@@ -1,4 +1,3 @@
-import React from 'react';
 import Tiptap from '../components/Editor/Tiptap';
 
 const BossDashboard = () => {

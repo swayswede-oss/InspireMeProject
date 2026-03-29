@@ -3,7 +3,8 @@ import { useAuth } from "../../context/authContext";
 import { UserRole } from '../../types/UserRole';
 
 const Navbar = () => {
-  const { user, logout } = useAuth();
+  const { auth, logout } = useAuth();
+  const user = auth.user;
   const navigate = useNavigate();
 
   const handleLogout = () => {
