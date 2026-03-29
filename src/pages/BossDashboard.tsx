@@ -3,7 +3,7 @@ import Tiptap from '../components/Editor/Tiptap';
 const BossDashboard = () => {
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
-      <h1 className="text-3xl font-bold text-blue-900">Admin Overview</h1>
+      <h1 className="text-3xl font-bold text-blue-900">InspireMe Overview</h1>
       <p className="text-gray-600 mb-6">Welcome, Victor. Monitoring all lessons...</p>
 
       {/* 2. Wrap Tiptap in a white card to make it look professional */}

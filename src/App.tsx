@@ -7,6 +7,7 @@ import { UserRole } from "./types/UserRole";
 import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import BossDashboard from './pages/BossDashboard';
+import AdministratorDashboard from './pages/AdminstratorDashboard';
 
 function App() {
   return (
@@ -31,9 +32,14 @@ function App() {
                 <Route path="/student" element={<StudentDashboard />} />
               </Route>
 
-              {/* --- BOSS & ADMIN --- */}
-              <Route element={<ProtectedRoute allowedRoles={[UserRole.BOSS, UserRole.ADMIN]} />}>
+              {/* --- BOSS  --- */}
+              <Route element={<ProtectedRoute allowedRoles={[UserRole.BOSS, UserRole.BOSS]} />}>
                 <Route path="/boss" element={<BossDashboard />} />
+              </Route>
+
+              {/* --- ADMIN --- */}
+              <Route element={<ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.ADMIN]} />}>
+                <Route path="/admin" element={<AdministratorDashboard />} />
               </Route>
 
               {/* --- FALLBACKS --- */}
