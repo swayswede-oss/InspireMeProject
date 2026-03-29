@@ -32,16 +32,12 @@ function App() {
                 <Route path="/student" element={<StudentDashboard />} />
               </Route>
 
-              {/* --- BOSS  --- */}
-              <Route element={<ProtectedRoute allowedRoles={[UserRole.BOSS, UserRole.BOSS]} />}>
+              {/* --- BOSS & ADMIN  --- */}
+              <Route element={<ProtectedRoute allowedRoles={[UserRole.BOSS, UserRole.ADMIN]} />}>
                 <Route path="/boss" element={<BossDashboard />} />
               </Route>
 
-              {/* --- ADMIN --- */}
-              <Route element={<ProtectedRoute allowedRoles={[UserRole.ADMIN, UserRole.ADMIN]} />}>
-                <Route path="/admin" element={<AdministratorDashboard />} />
-              </Route>
-
+          
               {/* --- FALLBACKS --- */}
               <Route path="/" element={<Navigate to="/login" replace />} />
               <Route path="*" element={<Navigate to="/login" replace />} />
