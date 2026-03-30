@@ -38,7 +38,7 @@ const Login = () => {
       console.error(error);
 
       if (axios.isAxiosError(error) && error.code === 'ERR_NETWORK') {
-        alert("Cannot reach backend. Use npm run dev:mock with npm run mock, or start backend on http://localhost:8080.");
+        alert("Cannot reach backend. Start backend on http://localhost:8080 and try again.");
         return;
       }
 

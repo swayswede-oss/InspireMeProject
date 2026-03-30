@@ -13,14 +13,8 @@ interface ServiceAuthResponse {
 
 interface BackendLoginResponse {
   token: string;
-  email: string;
-  role: string;
-}
-
-interface MockUser {
-  id: string;
-  fullName?: string;
-  email: string;
+  email?: string;
+  username: string;
   role: string;
 }
 
@@ -34,37 +28,19 @@ const resolveRole = (role: string): UserRole => {
 };
 
 export const login = async (credentials: LoginCredentials): Promise<ServiceAuthResponse> => {
-  if (import.meta.env.MODE === 'mock') {
-    const mockResponse = await axiosInstance.get<MockUser[]>('/users', {
-      params: { email: credentials.email },
-    });
-
-    const matchedUser = mockResponse.data[0];
-    if (!matchedUser) {
-      throw new Error('Invalid email or password');
-    }
-
-    const user: User = {
-      id: matchedUser.id,
-      email: matchedUser.email,
-      name: matchedUser.fullName ?? matchedUser.email,
-      role: resolveRole(matchedUser.role),
-    };
-
-    return { token: `mock-token-${matchedUser.id}`, user };
-  }
-
   const response = await axiosInstance.post<BackendLoginResponse>('/auth/login', {
     email: credentials.email,
+    // Keep backward-compatible alias for older backend handlers.
+    username: credentials.email,
     password: credentials.password,
   });
 
-  const backendUserEmail = response.data.email || credentials.email;
+  const backendIdentity = response.data.email || response.data.username || credentials.email;
 
   const user: User = {
-    id: backendUserEmail,
-    email: backendUserEmail,
-    name: backendUserEmail.split('@')[0] || backendUserEmail,
+    id: backendIdentity,
+    email: backendIdentity,
+    name: backendIdentity,
     role: resolveRole(response.data.role),
   };
 

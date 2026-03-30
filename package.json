@@ -3,11 +3,8 @@
   "type": "module",
   "scripts": {
     "dev": "npm run dev:real",
-    "kill:5000": "kill-port 5000",
     "kill:5174": "kill-port 5174",
     "dev:real": "npm run kill:5174 && vite inspire-music-frontend --config inspire-music-frontend/vite.config.ts --mode real --port 5174 --strictPort",
-    "dev:mock": "npm run kill:5174 && vite inspire-music-frontend --config inspire-music-frontend/vite.config.ts --mode mock --port 5174 --strictPort",
-    "mock": "npm run kill:5000 && json-server --watch inspire-music-frontend/db.json --port 5000",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -29,7 +26,6 @@
     "@types/react-dom": "^19.2.3",
     "@types/react-router-dom": "^5.3.3",
     "@vitejs/plugin-react": "^4.7.0",
-    "json-server": "^1.0.0-alpha.23",
     "kill-port": "^2.0.1",
     "typescript": "^6.0.2",
     "vite": "^5.0.0"
