@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import axios from 'axios';
 import Tiptap from '../components/Editor/Tiptap';
 import { getSecureStatus } from '../api/backendStatusService';
+import { formatResponseBodyForUi } from '../api/errorFormatting';
 
 const BossDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>('');
@@ -10,8 +12,20 @@ const BossDashboard = () => {
       .then((res) => {
         setServerMessage(res.data.message || 'Connected to backend successfully.');
       })
-      .catch(() => {
-        setServerMessage('Connected login token not accepted by backend yet or backend is unavailable.');
+      .catch((err: unknown) => {
+        if (axios.isAxiosError(err)) {
+          const status = err.response?.status ?? 'unknown';
+          const responseBody = err.response?.data ?? 'No response body';
+
+          console.error('Secure status request failed', { status, responseBody });
+          setServerMessage(
+            `Secure status failed (${status}): ${formatResponseBodyForUi(responseBody)}`,
+          );
+          return;
+        }
+
+        console.error('Secure status request failed with non-Axios error', err);
+        setServerMessage('Secure status failed due to an unexpected frontend error.');
       });
   }, []);
 

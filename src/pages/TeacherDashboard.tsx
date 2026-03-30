@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import axios from 'axios';
 import { getSecureStatus, getTeacherOnlyStatus } from "../api/backendStatusService";
+import { formatResponseBodyForUi } from '../api/errorFormatting';
 
 const TeacherDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>("");
@@ -16,8 +18,19 @@ const TeacherDashboard = () => {
         }
       })
       .catch((err: unknown) => {
-        console.error("Fetch failed", err);
-        setServerMessage('Connected login token not accepted by backend yet or backend is unavailable.');
+        if (axios.isAxiosError(err)) {
+          const status = err.response?.status ?? 'unknown';
+          const responseBody = err.response?.data ?? 'No response body';
+
+          console.error('Secure status request failed', { status, responseBody });
+          setServerMessage(
+            `Secure status failed (${status}): ${formatResponseBodyForUi(responseBody)}`,
+          );
+          return;
+        }
+
+        console.error('Secure status request failed with non-Axios error', err);
+        setServerMessage('Secure status failed due to an unexpected frontend error.');
       });
   }, []);
 
