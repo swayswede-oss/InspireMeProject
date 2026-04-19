@@ -33,6 +33,9 @@ const Navbar = () => {
         </Link>
 
         <div className="flex items-center space-x-6">
+          {/* LESSONS LINK (All Authenticated Users) */}
+          <Link to="/lessons" className="hover:text-blue-300 transition text-white">Lessons</Link>
+
           {/* TEACHER LINKS */}
           {user.role === UserRole.TEACHER && (
             <Link to="/teacher" className="hover:text-blue-300 transition text-white">Schedule & Attendance</Link>
@@ -55,7 +58,7 @@ const Navbar = () => {
 
           <div className="flex items-center space-x-4 border-l border-blue-700 pl-6">
             <div className="text-sm text-right hidden sm:block">
-              <p className="font-semibold leading-none text-white">{user.name || "User"}</p>
+              <p className="font-semibold leading-none text-white">{user.firstName} {user.lastName}</p>
               <p className="text-[10px] uppercase text-blue-300">{user.role}</p>
             </div>
             <button onClick={handleLogout} className="bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded text-sm font-medium transition text-white">

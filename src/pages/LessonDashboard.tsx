@@ -1,0 +1,261 @@
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../context/authContext';
+import { Lesson } from '../types';
+import { LessonClient, LessonRequest } from '../api/lessonClient';
+import './LessonDashboard.css';
+
+export const LessonDashboard: React.FC = () => {
+  const { user } = useAuth();
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+
+  // Form state for scheduling new lesson
+  const [formData, setFormData] = useState<LessonRequest>({
+    teacherId: user?.role === 'TEACHER' ? user.id : '',
+    studentId: user?.role === 'STUDENT' ? user.id : '',
+    scheduledAt: '',
+    durationMinutes: 45,
+  });
+
+  // Fetch lessons on component mount
+  useEffect(() => {
+    fetchLessons();
+  }, [user?.id, user?.role]);
+
+  const fetchLessons = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      let fetchedLessons: Lesson[] = [];
+
+      if (user?.role === 'STUDENT') {
+        // Students see their own lessons
+        fetchedLessons = await LessonClient.getLessonsByStudent(user.id);
+      } else if (user?.role === 'TEACHER') {
+        // Teachers see their students' lessons
+        fetchedLessons = await LessonClient.getLessonsByTeacher(user.id);
+      } else {
+        // Admins/Bosses see all lessons
+        fetchedLessons = await LessonClient.getAllLessons();
+      }
+
+      setLessons(fetchedLessons);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to load lessons'
+      );
+      console.error('Error fetching lessons:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleScheduleLesson = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.scheduledAt || !formData.teacherId || !formData.studentId) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    try {
+      setError(null);
+      const newLesson = await LessonClient.scheduleLesson(formData);
+      setLessons([...lessons, newLesson]);
+      setFormData({
+        teacherId: user?.role === 'TEACHER' ? user?.id || '' : '',
+        studentId: user?.role === 'STUDENT' ? user?.id || '' : '',
+        scheduledAt: '',
+        durationMinutes: 45,
+      });
+      setShowForm(false);
+      alert('Lesson scheduled successfully!');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to schedule lesson'
+      );
+    }
+  };
+
+  const handleDeleteLesson = async (lessonId: string) => {
+    if (!window.confirm('Are you sure you want to cancel this lesson?')) {
+      return;
+    }
+
+    try {
+      await LessonClient.deleteLesson(lessonId);
+      setLessons(lessons.filter((lesson) => lesson.id !== lessonId));
+      alert('Lesson cancelled successfully!');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Failed to cancel lesson'
+      );
+    }
+  };
+
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case 'SCHEDULED':
+        return 'status-badge scheduled';
+      case 'COMPLETED':
+        return 'status-badge completed';
+      case 'CANCELLED':
+        return 'status-badge cancelled';
+      default:
+        return 'status-badge';
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleString();
+  };
+
+  if (loading) {
+    return (
+      <div className="lesson-dashboard loading">
+        <p>Loading lessons...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="lesson-dashboard">
+      <h1>Lesson Management</h1>
+
+      {error && <div className="alert alert-error">{error}</div>}
+
+      <div className="dashboard-controls">
+        {(user?.role === 'TEACHER' || user?.role === 'ADMIN' || user?.role === 'BOSS') && (
+          <button
+            className="btn btn-primary"
+            onClick={() => setShowForm(!showForm)}
+          >
+            {showForm ? 'Cancel' : 'Schedule New Lesson'}
+          </button>
+        )}
+        <button className="btn btn-secondary" onClick={fetchLessons}>
+          Refresh
+        </button>
+      </div>
+
+      {showForm && (
+        <form className="lesson-form" onSubmit={handleScheduleLesson}>
+          <h2>Schedule a New Lesson</h2>
+
+          <div className="form-group">
+            <label htmlFor="teacher">Teacher ID *</label>
+            <input
+              id="teacher"
+              type="text"
+              value={formData.teacherId}
+              onChange={(e) =>
+                setFormData({ ...formData, teacherId: e.target.value })
+              }
+              placeholder="Enter teacher ID"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="student">Student ID *</label>
+            <input
+              id="student"
+              type="text"
+              value={formData.studentId}
+              onChange={(e) =>
+                setFormData({ ...formData, studentId: e.target.value })
+              }
+              placeholder="Enter student ID"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="scheduledAt">Date & Time *</label>
+            <input
+              id="scheduledAt"
+              type="datetime-local"
+              value={formData.scheduledAt}
+              onChange={(e) =>
+                setFormData({ ...formData, scheduledAt: e.target.value })
+              }
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="duration">Duration (minutes) *</label>
+            <input
+              id="duration"
+              type="number"
+              value={formData.durationMinutes}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  durationMinutes: parseInt(e.target.value),
+                })
+              }
+              min="15"
+              max="180"
+              required
+            />
+          </div>
+
+          <button type="submit" className="btn btn-success">
+            Schedule Lesson
+          </button>
+        </form>
+      )}
+
+      <div className="lessons-container">
+        {lessons.length === 0 ? (
+          <div className="no-lessons">
+            <p>No lessons found</p>
+          </div>
+        ) : (
+          <table className="lessons-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Teacher ID</th>
+                <th>Student ID</th>
+                <th>Scheduled At</th>
+                <th>Duration (min)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lessons.map((lesson) => (
+                <tr key={lesson.id}>
+                  <td>{lesson.id}</td>
+                  <td>{lesson.teacherId}</td>
+                  <td>{lesson.studentId}</td>
+                  <td>{formatDate(lesson.scheduledAt)}</td>
+                  <td>{lesson.durationMinutes}</td>
+                  <td>
+                    <span className={getStatusBadgeClass(lesson.status)}>
+                      {lesson.status}
+                    </span>
+                  </td>
+                  <td>
+                    {(user?.role === 'TEACHER' || user?.role === 'ADMIN' || user?.role === 'BOSS') && (
+                      <button
+                        className="btn btn-small btn-danger"
+                        onClick={() => handleDeleteLesson(lesson.id)}
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+};

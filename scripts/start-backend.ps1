@@ -23,4 +23,5 @@ $env:M2_HOME = $mavenHome
 $env:Path = "$javaHome\bin;$mavenHome\bin;$env:Path"
 
 Set-Location $PSScriptRoot
+Set-Location ../backend
 mvn spring-boot:run

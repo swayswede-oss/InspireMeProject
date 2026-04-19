@@ -2,9 +2,8 @@
   "name": "inspire-music-frontend",
   "type": "module",
   "scripts": {
-    "dev": "npm run dev:real",
+    "dev": "vite --port 5174 --strictPort",
     "kill:5174": "kill-port 5174",
-    "dev:real": "npm run kill:5174 && vite inspire-music-frontend --config inspire-music-frontend/vite.config.ts --mode real --port 5174 --strictPort",
     "build": "vite build",
     "preview": "vite preview"
   },

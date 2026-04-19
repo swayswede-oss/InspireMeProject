@@ -1,20 +1,24 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/authContext';
 import Navbar from './components/layout/Navbar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import Login from './pages/Login/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import { UserRole } from './types/UserRole';
 import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import BossDashboard from './pages/BossDashboard';
+import LessonDashboard from './pages/LessonDashboard';
+import { LessonDashboard } from './pages/LessonDashboard';
 
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="min-h-screen bg-gray-50">
-          <Navbar />
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <div className="min-h-screen bg-gray-50">
+            <Navbar />
 
           <main className="container mx-auto py-6">
             <Routes>
@@ -24,6 +28,11 @@ function App() {
                 path="/unauthorized"
                 element={<h1 className="p-10 text-red-600 text-4xl font-bold">Unauthorized</h1>}
               />
+
+              {/* --- LESSONS (All Authenticated Users) --- */}
+              <Route element={<ProtectedRoute allowedRoles={[UserRole.TEACHER, UserRole.STUDENT, UserRole.BOSS, UserRole.ADMIN]} />}>
+                <Route path="/lessons" element={<LessonDashboard />} />
+              </Route>
 
               {/* --- TEACHER --- */}
               <Route element={<ProtectedRoute allowedRoles={[UserRole.TEACHER]} />}>
@@ -48,6 +57,7 @@ function App() {
         </div>
       </Router>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
