@@ -3,6 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5174 --strictPort",
+    "dev:mock": "concurrently \"npm run dev\" \"npm run mock\"",
     "kill:5174": "kill-port 5174",
     "build": "vite build",
     "preview": "vite preview"
