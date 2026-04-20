@@ -56,8 +56,6 @@ const Navbar = () => {
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex flex-wrap items-center gap-4 lg:gap-6">
-            <Link to="/lessons" className={navLinkClassName}>Lessons</Link>
-
             {user.role === UserRole.TEACHER && (
               <Link to="/teacher" className={navLinkClassName}>Schedule & Attendance</Link>
             )}
@@ -69,6 +67,7 @@ const Navbar = () => {
             {(user.role === UserRole.BOSS || user.role === UserRole.ADMIN) && (
               <>
                 <Link to="/boss" className={navLinkClassName}>Overview</Link>
+                <Link to="/lessons" className={navLinkClassName}>Lesson Management</Link>
                 <Link
                   to="/reports"
                   className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"

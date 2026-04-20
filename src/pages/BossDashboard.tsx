@@ -3,6 +3,7 @@ import axios from 'axios';
 import Tiptap from '../components/Editor/Tiptap';
 import { getSecureStatus } from '../api/backendStatusService';
 import { formatResponseBodyForUi } from '../api/errorFormatting';
+import LessonDashboard from './LessonDashboard';
 
 const BossDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>('');
@@ -32,8 +33,16 @@ const BossDashboard = () => {
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
       <h1 className="text-3xl font-bold text-blue-900">InspireMe Overview</h1>
-      <p className="text-gray-600 mb-6">Welcome, Victor. Monitoring all lessons...</p>
+      <p className="text-gray-600 mb-6">Welcome, Victor. Monitoring all lessons and handling studio scheduling.</p>
       {serverMessage && <p className="mb-4 text-sm text-blue-700">{serverMessage}</p>}
+
+      <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200 mb-6">
+        <LessonDashboard
+          embedded
+          title="Studio Lesson Scheduling"
+          description="Create, review, and cancel lessons for every teacher and student from the boss/admin dashboard."
+        />
+      </div>
 
       {/* 2. Wrap Tiptap in a white card to make it look professional */}
       <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200">

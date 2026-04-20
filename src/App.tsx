@@ -28,8 +28,8 @@ function App() {
                 element={<h1 className="p-10 text-red-600 text-4xl font-bold">Unauthorized</h1>}
               />
 
-              {/* --- LESSONS (All Authenticated Users) --- */}
-              <Route element={<ProtectedRoute allowedRoles={[UserRole.TEACHER, UserRole.STUDENT, UserRole.BOSS, UserRole.ADMIN]} />}>
+              {/* --- LESSON MANAGEMENT (Boss/Admin Only) --- */}
+              <Route element={<ProtectedRoute allowedRoles={[UserRole.BOSS, UserRole.ADMIN]} />}>
                 <Route path="/lessons" element={<LessonDashboard />} />
               </Route>
 

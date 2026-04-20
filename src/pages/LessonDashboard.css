@@ -6,10 +6,34 @@
   min-height: 100vh;
 }
 
+.lesson-dashboard-embedded {
+  padding: 0;
+  background-color: transparent;
+  min-height: 0;
+}
+
+.lesson-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
 .lesson-dashboard h1 {
   color: #333;
   margin-bottom: 2rem;
   font-size: 2.5rem;
+}
+
+.lesson-dashboard-header h1 {
+  margin-bottom: 0.5rem;
+}
+
+.lesson-dashboard-description {
+  color: #666;
+  font-size: 1rem;
+  margin: 0;
 }
 
 .lesson-dashboard.loading {
@@ -220,9 +244,17 @@
     padding: 1rem;
   }
 
+  .lesson-dashboard-embedded {
+    padding: 0;
+  }
+
   .lesson-dashboard h1 {
     font-size: 1.8rem;
     margin-bottom: 1.5rem;
+  }
+
+  .lesson-dashboard-header {
+    flex-direction: column;
   }
 
   .dashboard-controls {

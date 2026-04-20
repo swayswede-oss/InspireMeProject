@@ -4,17 +4,28 @@ import { Lesson } from '../types';
 import { LessonClient, LessonRequest } from '../api/lessonClient';
 import './LessonDashboard.css';
 
-export const LessonDashboard: React.FC = () => {
+interface LessonDashboardProps {
+  embedded?: boolean;
+  title?: string;
+  description?: string;
+}
+
+export const LessonDashboard: React.FC<LessonDashboardProps> = ({
+  embedded = false,
+  title = 'Lesson Management',
+  description = 'Boss and admin users schedule, review, and cancel lessons for the studio.',
+}) => {
   const { user } = useAuth();
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const canManageLessons = user?.role === 'ADMIN' || user?.role === 'BOSS';
 
   // Form state for scheduling new lesson
   const [formData, setFormData] = useState<LessonRequest>({
-    teacherId: user?.role === 'TEACHER' ? user.id : '',
-    studentId: user?.role === 'STUDENT' ? user.id : '',
+    teacherId: '',
+    studentId: '',
     scheduledAt: '',
     durationMinutes: 45,
   });
@@ -30,15 +41,12 @@ export const LessonDashboard: React.FC = () => {
       setError(null);
       let fetchedLessons: Lesson[] = [];
 
-      if (user?.role === 'STUDENT') {
-        // Students see their own lessons
-        fetchedLessons = await LessonClient.getLessonsByStudent(user.id);
-      } else if (user?.role === 'TEACHER') {
-        // Teachers see their students' lessons
-        fetchedLessons = await LessonClient.getLessonsByTeacher(user.id);
-      } else {
-        // Admins/Bosses see all lessons
+      if (canManageLessons) {
         fetchedLessons = await LessonClient.getAllLessons();
+      } else if (user?.role === 'TEACHER') {
+        fetchedLessons = await LessonClient.getLessonsByTeacher(user.id);
+      } else if (user?.role === 'STUDENT') {
+        fetchedLessons = await LessonClient.getLessonsByStudent(user.id);
       }
 
       setLessons(fetchedLessons);
@@ -55,6 +63,11 @@ export const LessonDashboard: React.FC = () => {
   const handleScheduleLesson = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!canManageLessons) {
+      setError('Only boss and admin users can schedule lessons.');
+      return;
+    }
+
     if (!formData.scheduledAt || !formData.teacherId || !formData.studentId) {
       setError('Please fill in all required fields');
       return;
@@ -65,8 +78,8 @@ export const LessonDashboard: React.FC = () => {
       const newLesson = await LessonClient.scheduleLesson(formData);
       setLessons([...lessons, newLesson]);
       setFormData({
-        teacherId: user?.role === 'TEACHER' ? user?.id || '' : '',
-        studentId: user?.role === 'STUDENT' ? user?.id || '' : '',
+        teacherId: '',
+        studentId: '',
         scheduledAt: '',
         durationMinutes: 45,
       });
@@ -80,6 +93,11 @@ export const LessonDashboard: React.FC = () => {
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
+    if (!canManageLessons) {
+      setError('Only boss and admin users can cancel lessons.');
+      return;
+    }
+
     if (!window.confirm('Are you sure you want to cancel this lesson?')) {
       return;
     }
@@ -121,13 +139,18 @@ export const LessonDashboard: React.FC = () => {
   }
 
   return (
-    <div className="lesson-dashboard">
-      <h1>Lesson Management</h1>
+    <div className={`lesson-dashboard${embedded ? ' lesson-dashboard-embedded' : ''}`}>
+      <div className="lesson-dashboard-header">
+        <div>
+          <h1>{title}</h1>
+          <p className="lesson-dashboard-description">{description}</p>
+        </div>
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="dashboard-controls">
-        {(user?.role === 'TEACHER' || user?.role === 'ADMIN' || user?.role === 'BOSS') && (
+        {canManageLessons && (
           <button
             className="btn btn-primary"
             onClick={() => setShowForm(!showForm)}
@@ -241,7 +264,7 @@ export const LessonDashboard: React.FC = () => {
                     </span>
                   </td>
                   <td>
-                    {(user?.role === 'TEACHER' || user?.role === 'ADMIN' || user?.role === 'BOSS') && (
+                    {canManageLessons && (
                       <button
                         className="btn btn-small btn-danger"
                         onClick={() => handleDeleteLesson(lesson.id)}

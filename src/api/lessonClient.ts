@@ -17,6 +17,18 @@ export interface LessonResponse {
   status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 }
 
+const normalizeLessonList = (payload: unknown): Lesson[] => {
+  if (Array.isArray(payload)) {
+    return payload as Lesson[];
+  }
+
+  if (payload && typeof payload === 'object' && Array.isArray((payload as { lessons?: unknown }).lessons)) {
+    return (payload as { lessons: Lesson[] }).lessons;
+  }
+
+  return [];
+};
+
 /**
  * Lesson API Client
  * Handles all lesson-related HTTP requests
@@ -48,7 +60,7 @@ export const LessonClient = {
     const response = await axiosInstance.get<Lesson[]>(
       `/lessons/student/${studentId}`
     );
-    return response.data;
+    return normalizeLessonList(response.data);
   },
 
   /**
@@ -58,7 +70,7 @@ export const LessonClient = {
     const response = await axiosInstance.get<Lesson[]>(
       `/lessons/teacher/${teacherId}`
     );
-    return response.data;
+    return normalizeLessonList(response.data);
   },
 
   /**
@@ -73,6 +85,6 @@ export const LessonClient = {
    */
   getAllLessons: async (): Promise<Lesson[]> => {
     const response = await axiosInstance.get<Lesson[]>('/lessons');
-    return response.data;
+    return normalizeLessonList(response.data);
   },
 };
