@@ -1,4 +1,4 @@
-import { axiosInstance } from './axiosInstance';
+import axiosInstance from './axiosInstance';
 import { Lesson } from '../types';
 
 export interface LessonRequest {
