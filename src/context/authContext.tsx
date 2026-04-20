@@ -19,21 +19,38 @@ interface AuthProviderProps {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const readStoredAuth = (): Auth => {
+  const token = localStorage.getItem('token');
+  const userString = localStorage.getItem('user');
+
+  if (!token || !userString) {
+    return { token: null, user: null };
+  }
+
+  try {
+    const user: User = JSON.parse(userString);
+    return { token, user };
+  } catch (error) {
+    console.error('Failed to parse user from storage', error);
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    return { token: null, user: null };
+  }
+};
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [auth, setAuth] = useState<Auth>({ token: null, user: null });
+  const [auth, setAuth] = useState<Auth>(readStoredAuth);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userString = localStorage.getItem('user');
-    
-    if (token && userString) {
-      try {
-        const user: User = JSON.parse(userString);
-        setAuth({ token, user });
-      } catch (e) {
-        console.error("Failed to parse user from storage", e);
-      }
-    }
+    const handleStorageChange = () => {
+      setAuth(readStoredAuth());
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   const login = (token: string, user: User) => {

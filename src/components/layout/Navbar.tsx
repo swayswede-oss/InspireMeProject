@@ -7,6 +7,11 @@ const Navbar = () => {
   const user = auth.user;
   const navigate = useNavigate();
 
+  const displayName = user?.name || user?.email || 'Inspire Music';
+
+  const navLinkClassName =
+    'text-sm font-medium text-slate-200 transition hover:text-cyan-300';
+
   const handleLogout = () => {
     logout();
     navigate('/login');
@@ -14,11 +19,22 @@ const Navbar = () => {
 
   if (!user) {
     return (
-      <nav className="bg-blue-900 text-white p-4 shadow-md">
-        <div className="container mx-auto flex justify-between items-center">
-          <div className="font-bold text-xl text-white">Inspire Music</div>
-          <Link to="/login" className="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded text-sm font-medium transition text-white">
-            Login
+      <nav className="border-b border-white/10 bg-slate-950/95 text-white shadow-lg shadow-slate-950/30 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <Link to="/login" className="flex items-center gap-3 text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-sm font-semibold text-cyan-200">
+              IM
+            </span>
+            <span>
+              <span className="block text-lg font-semibold tracking-tight">Inspire Music</span>
+              <span className="block text-xs uppercase tracking-[0.25em] text-slate-400">Studio Portal</span>
+            </span>
+          </Link>
+          <Link
+            to="/login"
+            className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-sm font-medium text-cyan-100 transition hover:border-cyan-300/50 hover:bg-cyan-400/20"
+          >
+            Sign in
           </Link>
         </div>
       </nav>
@@ -26,42 +42,52 @@ const Navbar = () => {
   }
 
   return (
-    <nav className="bg-blue-900 text-white shadow-lg">
-      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-        <Link to="/" className="text-xl font-bold tracking-tight text-white">
-          Inspire <span className="text-blue-300">Music</span>
+    <nav className="border-b border-white/10 bg-slate-950/95 text-white shadow-lg shadow-slate-950/30 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <Link to="/" className="flex items-center gap-3 text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 text-sm font-semibold text-cyan-200">
+            IM
+          </span>
+          <span>
+            <span className="block text-lg font-semibold tracking-tight">Inspire Music</span>
+            <span className="block text-xs uppercase tracking-[0.25em] text-slate-400">Studio Portal</span>
+          </span>
         </Link>
 
-        <div className="flex items-center space-x-6">
-          {/* LESSONS LINK (All Authenticated Users) */}
-          <Link to="/lessons" className="hover:text-blue-300 transition text-white">Lessons</Link>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+          <div className="flex flex-wrap items-center gap-4 lg:gap-6">
+            <Link to="/lessons" className={navLinkClassName}>Lessons</Link>
 
-          {/* TEACHER LINKS */}
-          {user.role === UserRole.TEACHER && (
-            <Link to="/teacher" className="hover:text-blue-300 transition text-white">Schedule & Attendance</Link>
-          )}
+            {user.role === UserRole.TEACHER && (
+              <Link to="/teacher" className={navLinkClassName}>Schedule & Attendance</Link>
+            )}
 
-          {/* STUDENT LINKS */}
-          {user.role === UserRole.STUDENT && (
-            <Link to="/student" className="hover:text-blue-300 transition text-white">
-              My Lesson Notes
-            </Link>
-          )}
+            {user.role === UserRole.STUDENT && (
+              <Link to="/student" className={navLinkClassName}>My Lesson Notes</Link>
+            )}
 
-          {/* BOSS/ADMIN LINKS */}
-          {(user.role === UserRole.BOSS || user.role === UserRole.ADMIN) && (
-            <>
-              <Link to="/boss" className="hover:text-blue-300 transition text-white">Overview</Link>
-              <Link to="/reports" className="hover:text-blue-300 transition text-xs bg-blue-800 px-2 py-1 rounded text-white">Reports</Link>
-            </>
-          )}
+            {(user.role === UserRole.BOSS || user.role === UserRole.ADMIN) && (
+              <>
+                <Link to="/boss" className={navLinkClassName}>Overview</Link>
+                <Link
+                  to="/reports"
+                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
+                >
+                  Reports
+                </Link>
+              </>
+            )}
+          </div>
 
-          <div className="flex items-center space-x-4 border-l border-blue-700 pl-6">
-            <div className="text-sm text-right hidden sm:block">
-              <p className="font-semibold leading-none text-white">{user.firstName} {user.lastName}</p>
-              <p className="text-[10px] uppercase text-blue-300">{user.role}</p>
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 lg:min-w-[240px]">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold leading-none text-white">{displayName}</p>
+              <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-cyan-200">{user.role}</p>
             </div>
-            <button onClick={handleLogout} className="bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded text-sm font-medium transition text-white">
+            <button
+              onClick={handleLogout}
+              className="rounded-full border border-rose-400/30 bg-rose-500/15 px-4 py-2 text-sm font-medium text-rose-100 transition hover:border-rose-300/50 hover:bg-rose-500/25"
+            >
               Logout
             </button>
           </div>
