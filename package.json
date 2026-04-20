@@ -5,6 +5,7 @@
     "dev": "vite --port 5174 --strictPort",
     "dev:mock": "concurrently \"npm run dev\" \"npm run mock\"",
     "kill:5174": "kill-port 5174",
+    "git:sync": "node ./scripts/check-git-sync.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
