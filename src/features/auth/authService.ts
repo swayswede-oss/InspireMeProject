@@ -13,7 +13,9 @@ interface ServiceAuthResponse {
 
 interface BackendLoginResponse {
   token: string;
+  id?: string;
   email?: string;
+  name?: string;
   username: string;
   role: string;
 }
@@ -35,12 +37,14 @@ export const login = async (credentials: LoginCredentials): Promise<ServiceAuthR
     password: credentials.password,
   });
 
-  const backendIdentity = response.data.email || response.data.username || credentials.email;
+  const userId = response.data.id || response.data.username || credentials.email;
+  const email = response.data.email || credentials.email;
+  const name = response.data.name || response.data.username || email;
 
   const user: User = {
-    id: backendIdentity,
-    email: backendIdentity,
-    name: backendIdentity,
+    id: userId,
+    email,
+    name,
     role: resolveRole(response.data.role),
   };
 
