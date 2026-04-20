@@ -78,22 +78,35 @@ sudo systemctl start postgresql
 
 ### Step 5: Start the Backend Server
 
-Navigate to the backend directory and run:
+Configure the backend path first, then run the helper script.
 
-**Using the provided script (Windows PowerShell):**
+**Option A: set it for the current PowerShell session**
 ```powershell
+$env:INSPIREME_BACKEND_PATH = 'C:\path\to\your\backend'
 cd scripts
 ./start-backend.ps1
 ```
 
+**Option B: pass the path directly**
+```powershell
+cd scripts
+./start-backend.ps1 -BackendPath 'C:\path\to\your\backend'
+```
+
+**Optional validation-only check**
+```powershell
+./start-backend.ps1 -BackendPath 'C:\path\to\your\backend' -ValidateOnly
+```
+
 This script will:
 - Validate Java and Maven installations
+- Validate the configured backend path contains `pom.xml`
 - Check PostgreSQL connectivity
 - Start the Spring Boot backend on `http://localhost:8080`
 
 **Manual Maven command (all platforms):**
 ```bash
-cd backend
+cd /path/to/backend
 mvn spring-boot:run
 ```
 

@@ -9,7 +9,6 @@ import TeacherDashboard from './pages/TeacherDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import BossDashboard from './pages/BossDashboard';
 import LessonDashboard from './pages/LessonDashboard';
-import { LessonDashboard } from './pages/LessonDashboard';
 
 
 function App() {

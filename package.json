@@ -20,6 +20,7 @@
     "react-router-dom": "^7.13.2"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.2",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",

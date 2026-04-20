@@ -259,3 +259,5 @@ export const LessonDashboard: React.FC = () => {
     </div>
   );
 };
+
+export default LessonDashboard;
