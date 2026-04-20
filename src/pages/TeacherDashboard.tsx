@@ -3,15 +3,27 @@ import axios from 'axios';
 import { getSecureStatus, getTeacherOnlyStatus } from "../api/backendStatusService";
 import { formatResponseBodyForUi } from '../api/errorFormatting';
 import { useAuth } from '../context/authContext';
-import { LessonClient } from '../api/lessonClient';
-import { Lesson } from '../types';
+import {
+  TeacherAttendanceStatus,
+  TeacherStudentWorkspaceItem,
+  TeacherWorkspaceClient,
+} from '../api/teacherWorkspaceClient';
 import './LessonDashboard.css';
+
+const ATTENDANCE_OPTIONS: Array<{ value: TeacherAttendanceStatus; label: string }> = [
+  { value: 'ATTENDED', label: 'Attended' },
+  { value: 'SAME_DAY_CANCELLATION', label: 'Same-Day Cancellation' },
+  { value: 'CANCELLED_ADVANCE', label: 'Cancelled in Advance' },
+  { value: 'NO_SHOW', label: 'No Show' },
+];
 
 const TeacherDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>("");
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [lessonsLoading, setLessonsLoading] = useState(true);
-  const [lessonsError, setLessonsError] = useState<string | null>(null);
+  const [workspaceItems, setWorkspaceItems] = useState<TeacherStudentWorkspaceItem[]>([]);
+  const [workspaceLoading, setWorkspaceLoading] = useState(true);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [savingWorkspace, setSavingWorkspace] = useState(false);
+  const [workspaceStatus, setWorkspaceStatus] = useState<string | null>(null);
   const { user } = useAuth();
 
   useEffect(() => {
@@ -47,81 +59,190 @@ const TeacherDashboard = () => {
       return;
     }
 
-    LessonClient.getLessonsByTeacher(user.id)
-      .then((teacherLessons) => {
-        setLessons(teacherLessons);
-        setLessonsError(null);
+    TeacherWorkspaceClient.getWorkspaceByTeacher(user.id)
+      .then((teacherWorkspace) => {
+        setWorkspaceItems(teacherWorkspace);
+        setWorkspaceError(null);
       })
       .catch((err: unknown) => {
         if (axios.isAxiosError(err) && err.response?.status === 403) {
-          setLessonsError('The backend is still denying teacher access to lesson data. The teacher dashboard is ready, but the lesson endpoint permissions need to allow teacher reads.');
+          setWorkspaceError('The backend is still denying teacher access to lesson note and attendance data.');
         } else if (err instanceof Error) {
-          setLessonsError(err.message);
+          setWorkspaceError(err.message);
         } else {
-          setLessonsError('Failed to load assigned lessons.');
+          setWorkspaceError('Failed to load assigned students.');
         }
 
-        setLessons([]);
+        setWorkspaceItems([]);
       })
       .finally(() => {
-        setLessonsLoading(false);
+        setWorkspaceLoading(false);
       });
   }, [user?.id]);
+
+  const updateStudentWorkspace = (
+    studentId: string,
+    changes: Partial<TeacherStudentWorkspaceItem>,
+  ) => {
+    setWorkspaceStatus(null);
+    setWorkspaceItems((currentWorkspace) =>
+      currentWorkspace.map((workspaceItem) =>
+        workspaceItem.studentId === studentId
+          ? { ...workspaceItem, ...changes }
+          : workspaceItem,
+      ),
+    );
+  };
+
+  const handleSaveWorkspace = async () => {
+    if (!user?.id || workspaceItems.length === 0) {
+      return;
+    }
+
+    try {
+      setSavingWorkspace(true);
+      setWorkspaceStatus(null);
+
+      const savedWorkspace = await Promise.all(
+        workspaceItems.map((workspaceItem) =>
+          TeacherWorkspaceClient.saveStudentWorkspace(user.id, workspaceItem.studentId, {
+            lessonId: workspaceItem.lessonId,
+            attendanceStatus: workspaceItem.attendanceStatus ?? 'ATTENDED',
+            noteContent: workspaceItem.noteContent,
+          }),
+        ),
+      );
+
+      setWorkspaceItems(savedWorkspace);
+      setWorkspaceStatus('Attendance and lesson notes saved to the backend.');
+      setWorkspaceError(null);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setWorkspaceError(`Failed to save teacher workspace: ${formatResponseBodyForUi(err.response?.data ?? err.message)}`);
+      } else if (err instanceof Error) {
+        setWorkspaceError(err.message);
+      } else {
+        setWorkspaceError('Failed to save teacher workspace.');
+      }
+    } finally {
+      setSavingWorkspace(false);
+    }
+  };
 
   const formatDate = (dateString: string) => new Date(dateString).toLocaleString();
 
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
-      <h1 className="text-3xl font-bold text-blue-900 mb-6">My Schedule</h1>
+      <h1 className="text-3xl font-bold text-blue-900 mb-6">Student Notes & Attendance</h1>
       {serverMessage && (
         <p className="mb-4 text-sm text-blue-700 bg-blue-50 border border-blue-100 rounded-md p-3">{serverMessage}</p>
       )}
 
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Assigned Lessons</h2>
+        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-800 mb-2">My Students</h2>
+            <p className="text-gray-600">
+              Teachers work from student records here. Lesson scheduling stays on the boss/admin side.
+            </p>
+          </div>
+          <button
+            className="btn btn-primary self-start md:self-auto"
+            onClick={handleSaveWorkspace}
+            disabled={savingWorkspace}
+          >
+            {savingWorkspace ? 'Saving...' : 'Save Notes & Attendance'}
+          </button>
+        </div>
+
+        {workspaceStatus && (
+          <div className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            {workspaceStatus}
+          </div>
+        )}
+
         <p className="text-gray-600 mb-4">
-          Boss and admin users handle lesson scheduling. Teachers review the lessons assigned to them here.
+          Each student card loads its persisted attendance mark and lesson note from the backend.
         </p>
 
-        {lessonsError && <div className="alert alert-error">{lessonsError}</div>}
+        {workspaceError && <div className="alert alert-error">{workspaceError}</div>}
 
-        {lessonsLoading ? (
-          <p className="text-gray-500">Loading assigned lessons...</p>
-        ) : lessonsError ? null : lessons.length === 0 ? (
-          <p className="text-gray-500">No lessons are currently assigned to you.</p>
+        {workspaceLoading ? (
+          <p className="text-gray-500">Loading assigned students...</p>
+        ) : workspaceError ? null : workspaceItems.length === 0 ? (
+          <p className="text-gray-500">No students are currently assigned to you.</p>
         ) : (
-          <div className="lessons-container">
-            <table className="lessons-table">
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Student ID</th>
-                  <th>Scheduled At</th>
-                  <th>Duration (min)</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lessons.map((lesson) => (
-                  <tr key={lesson.id}>
-                    <td>{lesson.id}</td>
-                    <td>{lesson.studentId}</td>
-                    <td>{formatDate(lesson.scheduledAt)}</td>
-                    <td>{lesson.durationMinutes}</td>
-                    <td>
-                      <span className={`status-badge ${lesson.status.toLowerCase()}`}>
-                        {lesson.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {workspaceItems.map((workspace) => {
+              return (
+                <article
+                  key={workspace.studentId}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-sm"
+                >
+                  <div className="mb-4 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900">Student {workspace.studentId}</h3>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Assigned lessons: {workspace.lessonCount}
+                      </p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400">
+                        Active lesson: {formatDate(workspace.scheduledAt)}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-cyan-700">
+                      Teacher Only
+                    </span>
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor={`attendance-${workspace.studentId}`}>
+                      Attendance
+                    </label>
+                    <select
+                      id={`attendance-${workspace.studentId}`}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100"
+                      value={workspace.attendanceStatus ?? 'ATTENDED'}
+                      onChange={(event) =>
+                        updateStudentWorkspace(workspace.studentId, {
+                          attendanceStatus: event.target.value as TeacherAttendanceStatus,
+                        })
+                      }
+                    >
+                      {ATTENDANCE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor={`notes-${workspace.studentId}`}>
+                      Lesson Notes
+                    </label>
+                    <textarea
+                      id={`notes-${workspace.studentId}`}
+                      className="min-h-[160px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100"
+                      value={workspace.noteContent}
+                      onChange={(event) =>
+                        updateStudentWorkspace(workspace.studentId, {
+                          noteContent: event.target.value,
+                        })
+                      }
+                      placeholder="Record progress, goals, and what to revisit in the next lesson."
+                    />
+                    {workspace.noteUpdatedAt && (
+                      <p className="mt-2 text-xs text-slate-500">
+                        Note saved {formatDate(workspace.noteUpdatedAt)}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
 
-      <p className="text-gray-500">Teacher role is authenticated with backend and now receives scheduled lessons from boss/admin-managed lesson operations.</p>
+      <p className="text-gray-500">Teacher role is authenticated with backend and uses this dashboard for student attendance and lesson note work only.</p>
     </div>
   );
 };

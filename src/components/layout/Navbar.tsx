@@ -57,11 +57,11 @@ const Navbar = () => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex flex-wrap items-center gap-4 lg:gap-6">
             {user.role === UserRole.TEACHER && (
-              <Link to="/teacher" className={navLinkClassName}>Schedule & Attendance</Link>
+              <Link to="/teacher" className={navLinkClassName}>Student Notes & Attendance</Link>
             )}
 
             {user.role === UserRole.STUDENT && (
-              <Link to="/student" className={navLinkClassName}>My Lesson Notes</Link>
+              <Link to="/student" className={navLinkClassName}>My Lesson History</Link>
             )}
 
             {(user.role === UserRole.BOSS || user.role === UserRole.ADMIN) && (
