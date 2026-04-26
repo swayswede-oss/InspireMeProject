@@ -9,9 +9,10 @@ const MAX_CHARS = 2000;
 
 interface TiptapProps {
   onChange?: (html: string) => void;
+  initialContent?: string;
 }
 
-const Tiptap = ({ onChange }: TiptapProps) => {
+const Tiptap = ({ onChange, initialContent = '<p>Type your announcement here...</p>' }: TiptapProps) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -21,7 +22,7 @@ const Tiptap = ({ onChange }: TiptapProps) => {
         lowlight,
       }),
     ],
-    content: '<p>Type your announcement here...</p>',
+    content: initialContent,
     onUpdate({ editor }) {
       onChange?.(editor.getHTML());
     },

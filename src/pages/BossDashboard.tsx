@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import Tiptap from '../components/Editor/Tiptap';
 import { getSecureStatus } from '../api/backendStatusService';
 import { formatResponseBodyForUi } from '../api/errorFormatting';
 import LessonDashboard from './LessonDashboard';
+import MemoPublisher from '../components/memo/MemoPublisher';
 
 const BossDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>('');
-  const [memoContent, setMemoContent] = useState<string>('');
 
   useEffect(() => {
     getSecureStatus()
@@ -45,25 +44,7 @@ const BossDashboard = () => {
         />
       </div>
 
-      {/* 2. Wrap Tiptap in a white card to make it look professional */}
-      <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Internal Announcement / Memo</h2>
-        
-        {/* 3. Drop the Tiptap editor here */}
-        <Tiptap onChange={(html) => setMemoContent(html)} />
-        
-        <div className="mt-4 flex justify-end">
-          <button
-            onClick={() => {
-              console.log('Publishing memo HTML:', memoContent);
-              // TODO: axios.post('/api/memos', { content: memoContent })
-            }}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
-          >
-            Publish Memo
-          </button>
-        </div>
-      </div>
+      <MemoPublisher authorRole="BOSS" />
     </div>
   );
 };

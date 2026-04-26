@@ -8,6 +8,7 @@ import {
   TeacherStudentWorkspaceItem,
   TeacherWorkspaceClient,
 } from '../api/teacherWorkspaceClient';
+import MemoPublisher from '../components/memo/MemoPublisher';
 import './LessonDashboard.css';
 
 const ATTENDANCE_OPTIONS: Array<{ value: TeacherAttendanceStatus; label: string }> = [
@@ -242,6 +243,16 @@ const TeacherDashboard = () => {
             })}
           </div>
         )}
+      </div>
+
+      <div className="mb-6">
+        <MemoPublisher
+          authorRole="TEACHER"
+          allowedRecipients={['ADMIN']}
+          defaultRecipient="ADMIN"
+          canDelete={false}
+          visibleRecipientRoles={['TEACHER', 'ALL']}
+        />
       </div>
 
       <p className="text-gray-500">Teacher role is authenticated with backend and uses this dashboard for student attendance and lesson note work only.</p>
