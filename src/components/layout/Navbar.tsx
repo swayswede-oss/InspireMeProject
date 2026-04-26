@@ -8,6 +8,7 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const displayName = user?.name || user?.email || 'Inspire Music';
+  const overviewPath = user?.role === UserRole.ADMIN ? '/admin' : '/boss';
 
   const navLinkClassName =
     'text-sm font-medium text-slate-200 transition hover:text-cyan-300';
@@ -66,7 +67,7 @@ const Navbar = () => {
 
             {(user.role === UserRole.BOSS || user.role === UserRole.ADMIN) && (
               <>
-                <Link to="/boss" className={navLinkClassName}>Overview</Link>
+                <Link to={overviewPath} className={navLinkClassName}>Overview</Link>
                 <Link to="/lessons" className={navLinkClassName}>Lesson Management</Link>
                 <Link
                   to="/reports"

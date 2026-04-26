@@ -41,7 +41,7 @@ const BossDashboard = () => {
         <LessonDashboard
           embedded
           title="Studio Lesson Scheduling"
-          description="Create, review, and cancel lessons for every teacher and student from the boss/admin dashboard."
+          description="Create, review, and cancel lessons for every teacher and student from the boss dashboard."
         />
       </div>
 

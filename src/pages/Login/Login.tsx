@@ -30,6 +30,7 @@ const Login = () => {
 
       if (user.role === 'STUDENT') navigate('/student');
       else if (user.role === 'TEACHER') navigate('/teacher');
+      else if (user.role === 'ADMIN') navigate('/admin');
       else navigate('/boss');
 
     } catch (error) {
