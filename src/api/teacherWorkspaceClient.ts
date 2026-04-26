@@ -4,6 +4,8 @@ export type TeacherAttendanceStatus =
   | 'ATTENDED'
   | 'SAME_DAY_CANCELLATION'
   | 'CANCELLED_ADVANCE'
+  | 'SICK'
+  | 'EMERGENCY'
   | 'NO_SHOW';
 
 export interface TeacherStudentWorkspaceItem {

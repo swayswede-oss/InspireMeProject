@@ -10,8 +10,10 @@ import { useAuth } from '../context/authContext';
 
 const ATTENDANCE_LABELS: Record<string, string> = {
   ATTENDED: 'Attended',
-  SAME_DAY_CANCELLATION: 'Same-Day Cancellation',
-  CANCELLED_ADVANCE: 'Cancelled in Advance',
+  SAME_DAY_CANCELLATION: 'Same Day Cancellation',
+  CANCELLED_ADVANCE: 'Cancellation',
+  SICK: 'Sick',
+  EMERGENCY: 'Emergency',
   NO_SHOW: 'No Show',
 };
 
