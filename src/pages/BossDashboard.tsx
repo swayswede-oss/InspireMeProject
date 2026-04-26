@@ -7,6 +7,7 @@ import LessonDashboard from './LessonDashboard';
 
 const BossDashboard = () => {
   const [serverMessage, setServerMessage] = useState<string>('');
+  const [memoContent, setMemoContent] = useState<string>('');
 
   useEffect(() => {
     getSecureStatus()
@@ -49,10 +50,16 @@ const BossDashboard = () => {
         <h2 className="text-xl font-semibold text-gray-800 mb-4">Internal Announcement / Memo</h2>
         
         {/* 3. Drop the Tiptap editor here */}
-        <Tiptap />
+        <Tiptap onChange={(html) => setMemoContent(html)} />
         
         <div className="mt-4 flex justify-end">
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+          <button
+            onClick={() => {
+              console.log('Publishing memo HTML:', memoContent);
+              // TODO: axios.post('/api/memos', { content: memoContent })
+            }}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+          >
             Publish Memo
           </button>
         </div>
