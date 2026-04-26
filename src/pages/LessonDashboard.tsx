@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/authContext';
 import { Lesson } from '../types';
 import { LessonClient, LessonRequest } from '../api/lessonClient';
+import { UserClient, UserOption } from '../api/userClient';
 import './LessonDashboard.css';
 
 interface LessonDashboardProps {
@@ -20,6 +21,9 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [teachers, setTeachers] = useState<UserOption[]>([]);
+  const [students, setStudents] = useState<UserOption[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const canManageLessons = user?.role === 'ADMIN' || user?.role === 'BOSS';
 
   // Form state for scheduling new lesson
@@ -34,6 +38,31 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
   useEffect(() => {
     fetchLessons();
   }, [user?.id, user?.role]);
+
+  useEffect(() => {
+    if (!canManageLessons) {
+      return;
+    }
+
+    void fetchAssignableUsers();
+  }, [canManageLessons]);
+
+  const fetchAssignableUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const [teachersResponse, studentsResponse] = await Promise.all([
+        UserClient.getTeachers(),
+        UserClient.getStudents(),
+      ]);
+
+      setTeachers(teachersResponse);
+      setStudents(studentsResponse);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load users');
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
 
   const fetchLessons = async () => {
     try {
@@ -168,31 +197,43 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
           <h2>Schedule a New Lesson</h2>
 
           <div className="form-group">
-            <label htmlFor="teacher">Teacher ID *</label>
-            <input
+            <label htmlFor="teacher">Teacher *</label>
+            <select
               id="teacher"
-              type="text"
               value={formData.teacherId}
               onChange={(e) =>
                 setFormData({ ...formData, teacherId: e.target.value })
               }
-              placeholder="Enter teacher ID"
               required
-            />
+              disabled={loadingUsers}
+            >
+              <option value="">{loadingUsers ? 'Loading teachers...' : 'Select teacher'}</option>
+              {teachers.map((teacher) => (
+                <option key={teacher.id} value={teacher.id}>
+                  {teacher.displayName} ({teacher.id})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group">
-            <label htmlFor="student">Student ID *</label>
-            <input
+            <label htmlFor="student">Student *</label>
+            <select
               id="student"
-              type="text"
               value={formData.studentId}
               onChange={(e) =>
                 setFormData({ ...formData, studentId: e.target.value })
               }
-              placeholder="Enter student ID"
               required
-            />
+              disabled={loadingUsers}
+            >
+              <option value="">{loadingUsers ? 'Loading students...' : 'Select student'}</option>
+              {students.map((student) => (
+                <option key={student.id} value={student.id}>
+                  {student.displayName} ({student.id})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group">
