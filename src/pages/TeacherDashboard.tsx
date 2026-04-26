@@ -13,7 +13,7 @@ import './LessonDashboard.css';
 const ATTENDANCE_OPTIONS: Array<{ value: TeacherAttendanceStatus; label: string }> = [
   { value: 'ATTENDED', label: 'Attended' },
   { value: 'SAME_DAY_CANCELLATION', label: 'Same Day Cancellation' },
-  { value: 'CANCELLED_ADVANCE', label: 'Cancellation' },
+  { value: 'CANCELLED_ADVANCE', label: 'Cancellation in Advance' },
   { value: 'SICK', label: 'Sick' },
   { value: 'EMERGENCY', label: 'Emergency' },
   { value: 'NO_SHOW', label: 'No Show' },
