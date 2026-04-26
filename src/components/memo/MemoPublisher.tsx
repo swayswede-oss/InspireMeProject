@@ -12,6 +12,13 @@ interface MemoPublisherProps {
 
 type RecipientRole = 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL';
 
+const RECIPIENT_BADGE_CLASS: Record<RecipientRole, string> = {
+  ALL: 'bg-blue-100 text-blue-700 border border-blue-200',
+  STUDENT: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
+  TEACHER: 'bg-amber-100 text-amber-700 border border-amber-200',
+  ADMIN: 'bg-violet-100 text-violet-700 border border-violet-200',
+};
+
 const stripHtml = (value: string): string =>
   value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -85,8 +92,11 @@ const MemoPublisher = ({
     <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">Internal Announcement / Memo</h2>
       <div className="mb-4">
-        <label htmlFor="memo-recipient" className="mb-1 block text-sm font-medium text-gray-700">
+        <label htmlFor="memo-recipient" className="mb-1 flex items-center gap-2 text-sm font-medium text-gray-700">
           Send memo to
+          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${RECIPIENT_BADGE_CLASS[recipientRole]}`}>
+            {recipientRole === 'ALL' ? 'All Recipients' : recipientRole.charAt(0) + recipientRole.slice(1).toLowerCase()}
+          </span>
         </label>
         <select
           id="memo-recipient"
@@ -127,11 +137,15 @@ const MemoPublisher = ({
             {visibleMemos.map((memo) => (
               <article key={memo.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs uppercase tracking-wide text-gray-500">
+                  <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide text-gray-500">
                     <span>{memo.authorRole}</span>
-                    <span className="mx-2">•</span>
-                    <span>To: {memo.recipientRole}</span>
-                    <span className="mx-2">•</span>
+                    <span className="text-gray-300">•</span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal ${RECIPIENT_BADGE_CLASS[memo.recipientRole]}`}
+                    >
+                      To: {memo.recipientRole}
+                    </span>
+                    <span className="text-gray-300">•</span>
                     <span>{new Date(memo.createdAt).toLocaleString()}</span>
                   </div>
                   {canDelete && (

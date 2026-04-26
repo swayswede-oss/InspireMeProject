@@ -7,6 +7,7 @@ import {
   TeacherWorkspaceClient,
 } from '../api/teacherWorkspaceClient';
 import { useAuth } from '../context/authContext';
+import MemoInbox from '../components/memo/MemoInbox';
 
 const ATTENDANCE_LABELS: Record<string, string> = {
   ATTENDED: 'Attended',
@@ -154,6 +155,13 @@ const StudentDashboard = () => {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="mt-6">
+        <MemoInbox
+          title="Published Studio Memos"
+          visibleRecipientRoles={['STUDENT', 'ALL']}
+        />
       </div>
     </div>
   );
