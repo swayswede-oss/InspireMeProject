@@ -5,16 +5,19 @@ const LOCAL_STORAGE_KEY = 'inspireme:memos';
 
 export interface MemoRecord {
   id: string;
+  title: string;
   content: string;
   createdAt: string;
-  authorRole: 'BOSS' | 'ADMIN' | 'TEACHER';
-  recipientRole: 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL';
+  senderRole: string;
+  senderUsername: string;
+  userId: number;
+  recipient: 'BOSS' | 'ADMIN' | 'TEACHER' | 'STUDENT' | 'ALL';
 }
 
 interface CreateMemoPayload {
   content: string;
-  authorRole: 'BOSS' | 'ADMIN' | 'TEACHER';
-  recipientRole: 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL';
+  recipientGroup: 'ALL' | 'TEACHER' | 'STUDENT' | 'ADMIN';
+  title?: string;
 }
 
 const parseLocalMemos = (): MemoRecord[] => {
@@ -40,19 +43,20 @@ const persistLocalMemos = (memos: MemoRecord[]): void => {
 
 const normalizeMemo = (memo: Partial<MemoRecord>): MemoRecord => ({
   id: String(memo.id || crypto.randomUUID()),
+  title: String(memo.title || 'Studio Memo'),
   content: String(memo.content || ''),
   createdAt: String(memo.createdAt || new Date().toISOString()),
-  authorRole:
-    memo.authorRole === 'ADMIN' || memo.authorRole === 'TEACHER'
-      ? memo.authorRole
-      : 'BOSS',
-  recipientRole:
-    memo.recipientRole === 'TEACHER' ||
-    memo.recipientRole === 'STUDENT' ||
-    memo.recipientRole === 'ADMIN' ||
-    memo.recipientRole === 'ALL'
-      ? memo.recipientRole
-      : 'TEACHER',
+  senderRole: String(memo.senderRole || ''),
+  senderUsername: String(memo.senderUsername || ''),
+  userId: Number(memo.userId || 0),
+  recipient:
+    memo.recipient === 'TEACHER' ||
+    memo.recipient === 'STUDENT' ||
+    memo.recipient === 'ADMIN' ||
+    memo.recipient === 'ALL' ||
+    memo.recipient === 'BOSS'
+      ? memo.recipient
+      : 'ALL',
 });
 
 export const listMemos = async (): Promise<MemoRecord[]> => {
@@ -74,10 +78,13 @@ export const listMemos = async (): Promise<MemoRecord[]> => {
 export const publishMemo = async (payload: CreateMemoPayload): Promise<MemoRecord> => {
   const fallbackMemo: MemoRecord = {
     id: crypto.randomUUID(),
+    title: payload.title || 'Studio Memo',
     content: payload.content,
     createdAt: new Date().toISOString(),
-    authorRole: payload.authorRole,
-    recipientRole: payload.recipientRole,
+    senderRole: '',
+    senderUsername: '',
+    userId: 0,
+    recipient: payload.recipientGroup,
   };
 
   try {

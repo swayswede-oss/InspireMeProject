@@ -21,7 +21,7 @@ const MemoInbox = ({ visibleRecipientRoles, title = 'Studio Memos' }: MemoInboxP
   useEffect(() => {
     listMemos()
       .then((allMemos) => {
-        setMemos(allMemos.filter((memo) => visibleRecipientRoles.includes(memo.recipientRole)));
+        setMemos(allMemos.filter((memo) => visibleRecipientRoles.includes(memo.recipient as 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL')));
       })
       .catch(() => setErrorMessage('Could not load memos right now.'))
       .finally(() => setLoading(false));
@@ -47,12 +47,12 @@ const MemoInbox = ({ visibleRecipientRoles, title = 'Studio Memos' }: MemoInboxP
           {memos.map((memo) => (
             <article key={memo.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide text-gray-500">
-                <span>{memo.authorRole}</span>
+                <span>{memo.senderRole}</span>
                 <span className="text-gray-300">•</span>
                 <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal ${RECIPIENT_BADGE_CLASS[memo.recipientRole]}`}
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal ${RECIPIENT_BADGE_CLASS[memo.recipient as 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL'] ?? ''}`}
                 >
-                  To: {memo.recipientRole}
+                  To: {memo.recipient}
                 </span>
                 <span className="text-gray-300">•</span>
                 <span>{new Date(memo.createdAt).toLocaleString()}</span>

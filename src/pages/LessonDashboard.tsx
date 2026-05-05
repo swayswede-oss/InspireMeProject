@@ -30,7 +30,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
   const [formData, setFormData] = useState<LessonRequest>({
     teacherId: '',
     studentId: '',
-    scheduledAt: '',
+    scheduleAt: '',
     durationMinutes: 45,
   });
 
@@ -97,7 +97,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
       return;
     }
 
-    if (!formData.scheduledAt || !formData.teacherId || !formData.studentId) {
+    if (!formData.scheduleAt || !formData.teacherId || !formData.studentId) {
       setError('Please fill in all required fields');
       return;
     }
@@ -109,7 +109,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
       setFormData({
         teacherId: '',
         studentId: '',
-        scheduledAt: '',
+        scheduleAt: '',
         durationMinutes: 45,
       });
       setShowForm(false);
@@ -241,9 +241,9 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
             <input
               id="scheduledAt"
               type="datetime-local"
-              value={formData.scheduledAt}
+              value={formData.scheduleAt}
               onChange={(e) =>
-                setFormData({ ...formData, scheduledAt: e.target.value })
+                setFormData({ ...formData, scheduleAt: e.target.value })
               }
               required
             />
@@ -297,7 +297,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
                   <td>{lesson.id}</td>
                   <td>{lesson.teacherId}</td>
                   <td>{lesson.studentId}</td>
-                  <td>{formatDate(lesson.scheduledAt)}</td>
+                  <td>{formatDate(lesson.scheduleAt || lesson.scheduledAt || '')}</td>
                   <td>{lesson.durationMinutes}</td>
                   <td>
                     <span className={getStatusBadgeClass(lesson.status)}>

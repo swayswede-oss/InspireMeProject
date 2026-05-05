@@ -15,7 +15,8 @@ interface BackendLoginResponse {
   token: string;
   id?: string;
   email?: string;
-  name?: string;
+  firstName?: string;
+  lastName?: string;
   username: string;
   role: string;
 }
@@ -30,7 +31,7 @@ const resolveRole = (role: string): UserRole => {
 };
 
 export const login = async (credentials: LoginCredentials): Promise<ServiceAuthResponse> => {
-  const response = await axiosInstance.post<BackendLoginResponse>('/auth/login', {
+  const response = await axiosInstance.post<BackendLoginResponse>('/api/auth/login', {
     email: credentials.email,
     // Keep backward-compatible alias for older backend handlers.
     username: credentials.email,
@@ -39,7 +40,9 @@ export const login = async (credentials: LoginCredentials): Promise<ServiceAuthR
 
   const userId = response.data.id || response.data.username || credentials.email;
   const email = response.data.email || credentials.email;
-  const name = response.data.name || response.data.username || email;
+  const name = [response.data.firstName, response.data.lastName].filter(Boolean).join(' ')
+    || response.data.username
+    || email;
 
   const user: User = {
     id: userId,

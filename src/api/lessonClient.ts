@@ -4,8 +4,9 @@ import { Lesson } from '../types';
 export interface LessonRequest {
   teacherId: string;
   studentId: string;
-  scheduledAt: string;
+  scheduleAt: string;
   durationMinutes: number;
+  status?: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 }
 
 export interface LessonResponse {
@@ -39,7 +40,7 @@ export const LessonClient = {
    */
   scheduleLesson: async (lessonRequest: LessonRequest): Promise<Lesson> => {
     const response = await axiosInstance.post<Lesson>(
-      '/lessons/schedule',
+      '/api/lessons',
       lessonRequest
     );
     return response.data;
@@ -49,7 +50,7 @@ export const LessonClient = {
    * Get a lesson by ID
    */
   getLessonById: async (id: string): Promise<Lesson> => {
-    const response = await axiosInstance.get<Lesson>(`/lessons/${id}`);
+    const response = await axiosInstance.get<Lesson>(`/api/lessons/${id}`);
     return response.data;
   },
 
@@ -58,7 +59,7 @@ export const LessonClient = {
    */
   getLessonsByStudent: async (studentId: string): Promise<Lesson[]> => {
     const response = await axiosInstance.get<Lesson[]>(
-      `/lessons/student/${studentId}`
+      `/api/lessons/student/${studentId}`
     );
     return normalizeLessonList(response.data);
   },
@@ -68,7 +69,7 @@ export const LessonClient = {
    */
   getLessonsByTeacher: async (teacherId: string): Promise<Lesson[]> => {
     const response = await axiosInstance.get<Lesson[]>(
-      `/lessons/teacher/${teacherId}`
+      `/api/lessons/teacher/${teacherId}`
     );
     return normalizeLessonList(response.data);
   },
@@ -77,14 +78,14 @@ export const LessonClient = {
    * Delete/cancel a lesson
    */
   deleteLesson: async (id: string): Promise<void> => {
-    await axiosInstance.delete(`/lessons/${id}`);
+    await axiosInstance.delete(`/api/lessons/${id}`);
   },
 
   /**
    * Get all lessons
    */
   getAllLessons: async (): Promise<Lesson[]> => {
-    const response = await axiosInstance.get<Lesson[]>('/lessons');
+    const response = await axiosInstance.get<Lesson[]>('/api/lessons');
     return normalizeLessonList(response.data);
   },
 };

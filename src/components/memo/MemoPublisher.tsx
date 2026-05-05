@@ -4,15 +4,15 @@ import { deleteMemo, listMemos, publishMemo, MemoRecord } from '../../api/memoCl
 
 interface MemoPublisherProps {
   authorRole: 'BOSS' | 'ADMIN' | 'TEACHER';
-  allowedRecipients?: RecipientRole[];
-  defaultRecipient?: RecipientRole;
+  allowedRecipients?: RecipientGroup[];
+  defaultRecipient?: RecipientGroup;
   canDelete?: boolean;
-  visibleRecipientRoles?: RecipientRole[];
+  visibleRecipientRoles?: RecipientGroup[];
 }
 
-type RecipientRole = 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL';
+type RecipientGroup = 'TEACHER' | 'STUDENT' | 'ADMIN' | 'ALL';
 
-const RECIPIENT_BADGE_CLASS: Record<RecipientRole, string> = {
+const RECIPIENT_BADGE_CLASS: Record<RecipientGroup, string> = {
   ALL: 'bg-blue-100 text-blue-700 border border-blue-200',
   STUDENT: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
   TEACHER: 'bg-amber-100 text-amber-700 border border-amber-200',
@@ -30,7 +30,7 @@ const MemoPublisher = ({
   visibleRecipientRoles,
 }: MemoPublisherProps) => {
   const [memoContent, setMemoContent] = useState<string>('');
-  const [recipientRole, setRecipientRole] = useState<RecipientRole>(defaultRecipient);
+  const [recipientGroup, setRecipientGroup] = useState<RecipientGroup>(defaultRecipient);
   const [memos, setMemos] = useState<MemoRecord[]>([]);
   const [isPublishing, setIsPublishing] = useState(false);
   const [deletingMemoId, setDeletingMemoId] = useState<string | null>(null);
@@ -38,7 +38,7 @@ const MemoPublisher = ({
   const [editorKey, setEditorKey] = useState(0);
 
   const visibleMemos = visibleRecipientRoles
-    ? memos.filter((memo) => visibleRecipientRoles.includes(memo.recipientRole))
+    ? memos.filter((memo) => visibleRecipientRoles.includes(memo.recipient as RecipientGroup))
     : memos;
 
   useEffect(() => {
@@ -58,7 +58,7 @@ const MemoPublisher = ({
     setErrorMessage(null);
 
     try {
-      const saved = await publishMemo({ content: memoContent, authorRole, recipientRole });
+      const saved = await publishMemo({ content: memoContent, recipientGroup });
       setMemos((prev) => [saved, ...prev]);
       setMemoContent('');
       setEditorKey((prev) => prev + 1);
@@ -94,14 +94,14 @@ const MemoPublisher = ({
       <div className="mb-4">
         <label htmlFor="memo-recipient" className="mb-1 flex items-center gap-2 text-sm font-medium text-gray-700">
           Send memo to
-          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${RECIPIENT_BADGE_CLASS[recipientRole]}`}>
-            {recipientRole === 'ALL' ? 'All Recipients' : recipientRole.charAt(0) + recipientRole.slice(1).toLowerCase()}
+          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${RECIPIENT_BADGE_CLASS[recipientGroup]}`}>
+            {recipientGroup === 'ALL' ? 'All Recipients' : recipientGroup.charAt(0) + recipientGroup.slice(1).toLowerCase()}
           </span>
         </label>
         <select
           id="memo-recipient"
-          value={recipientRole}
-          onChange={(e) => setRecipientRole(e.target.value as RecipientRole)}
+          value={recipientGroup}
+          onChange={(e) => setRecipientGroup(e.target.value as RecipientGroup)}
           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
         >
           {allowedRecipients.includes('ALL') && <option value="ALL">All Recipients</option>}
@@ -138,12 +138,12 @@ const MemoPublisher = ({
               <article key={memo.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wide text-gray-500">
-                    <span>{memo.authorRole}</span>
+                    <span>{memo.senderRole}</span>
                     <span className="text-gray-300">•</span>
                     <span
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal ${RECIPIENT_BADGE_CLASS[memo.recipientRole]}`}
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold normal-case tracking-normal ${RECIPIENT_BADGE_CLASS[memo.recipient as RecipientGroup] ?? ''}`}
                     >
-                      To: {memo.recipientRole}
+                      To: {memo.recipient}
                     </span>
                     <span className="text-gray-300">•</span>
                     <span>{new Date(memo.createdAt).toLocaleString()}</span>
