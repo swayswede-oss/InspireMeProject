@@ -69,12 +69,6 @@ const Navbar = () => {
               <>
                 <Link to={overviewPath} className={navLinkClassName}>Overview</Link>
                 <Link to="/lessons" className={navLinkClassName}>Lesson Management</Link>
-                <Link
-                  to="/reports"
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
-                >
-                  Reports
-                </Link>
               </>
             )}
           </div>
