@@ -24,6 +24,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
   const [teachers, setTeachers] = useState<UserOption[]>([]);
   const [students, setStudents] = useState<UserOption[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersLoadError, setUsersLoadError] = useState<string | null>(null);
   const canManageLessons = user?.role === 'ADMIN' || user?.role === 'BOSS';
 
   // Form state for scheduling new lesson
@@ -50,6 +51,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
   const fetchAssignableUsers = async () => {
     try {
       setLoadingUsers(true);
+      setUsersLoadError(null);
       const [teachersResponse, studentsResponse] = await Promise.all([
         UserClient.getTeachers(),
         UserClient.getStudents(),
@@ -58,7 +60,7 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
       setTeachers(teachersResponse);
       setStudents(studentsResponse);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load users');
+      setUsersLoadError(err instanceof Error ? err.message : 'Failed to load users');
     } finally {
       setLoadingUsers(false);
     }
@@ -177,6 +179,12 @@ export const LessonDashboard: React.FC<LessonDashboardProps> = ({
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
+
+      {usersLoadError && canManageLessons && (
+        <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          Could not load teacher/student options for new scheduling right now. You can still view and refresh lessons.
+        </div>
+      )}
 
       <div className="dashboard-controls">
         {canManageLessons && (
